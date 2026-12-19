@@ -1,0 +1,22 @@
+[project]
+name = "media-review"
+version = "1.0.0"
+description = "tool to quickly view, compare, filter videos"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "imageio-ffmpeg>=0.8.2",
+    "pyinstaller>=6.22.3",
+    "pyside6>=6.12.1",
+    "send2trash>=2.2.0",
+]
+
+[project.scripts]
+media-review = "media_review:main"
+
+[project.optional-dependencies]
+build-exe = []
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
