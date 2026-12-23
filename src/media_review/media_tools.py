@@ -389,6 +389,7 @@ class MainWindow(QTabWidget):
 
         self._compareDisplay.setText("Blending! Wait for ffmpeg to calculate differences.")
         print(f"Comparing {self._video1path} and {self._video2path}")
+        self._videoTimestamp.setText("00:00/00:00")
         self._videoPlayer.stop()
         self._videoPlayer.setSource(QUrl())
         if self._job:

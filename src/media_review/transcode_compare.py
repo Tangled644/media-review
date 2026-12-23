@@ -103,4 +103,4 @@ class TranscodeCompare:
                 p.kill()
                 p.wait()
 
-        shutil.rmtree(self.tmp_dir)
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
