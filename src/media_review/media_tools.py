@@ -308,6 +308,8 @@ class MainWindow(QTabWidget):
 
     def _filterRunQueued(self) -> None:
         if self._filterInputPath and self._filterOutputPath:
+            self._videoPlayer.pause()
+            self._videoPlayer.setSource(QUrl())
             for file, action in zip(self._filterVideoList, self._filterActionList):
                 if action == 2:
                     send2trash(file)
@@ -324,9 +326,9 @@ class MainWindow(QTabWidget):
                         output = os.path.join(self._filterOutputPath, f"{name} ({idx}){ext}")
 
                     os.rename(file, output)
-                    print(f"Moved {file} to {output}")
+                    print(f"Moved {output}")
 
-            self.filterActionDisplay.setText(f"Queued {self._filterVideoIndex} files...")
+            self.filterActionDisplay.setText(f"Processed {self._filterVideoIndex} files...")
             self._filterVideoIndex = 0
             self._filterActionList = []
             self._filterVideoList = []
@@ -342,7 +344,7 @@ class MainWindow(QTabWidget):
             self._videoPlayer.setSource(QUrl.fromLocalFile(self._filterVideoList[self._filterVideoIndex]))
             self._videoPlayer.play()
             self.filterPathDisplay.setText(self._filterVideoList[self._filterVideoIndex])
-        elif self._filterInputPath != "":
+        elif self._filterInputPath != "" and not len(self._filterVideoList):
             self.filterPathDisplay.setText(f"No videos found in {self._filterInputPath}")
             self._filterInputPath = ""
 
