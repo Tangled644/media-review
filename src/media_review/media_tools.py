@@ -153,25 +153,25 @@ class MainWindow(QTabWidget):
 
         undo = QPushButton("Undo (S)")
         undo.clicked.connect(self._filterUndo)
-        undoShortcut = QShortcut(QKeySequence(Qt.Key.Key_S), self.filterTab)
+        undoShortcut = QShortcut(QKeySequence(Qt.Key.Key_S), self)
         undoShortcut.activated.connect(self._filterUndo)
         action_bar.addWidget(undo)
 
         dele = QPushButton("Delete (D)")
         dele.clicked.connect(self._filterDelete)
-        deleShortcut = QShortcut(QKeySequence(Qt.Key.Key_D), self.filterTab)
+        deleShortcut = QShortcut(QKeySequence(Qt.Key.Key_D), self)
         deleShortcut.activated.connect(self._filterDelete)
         action_bar.addWidget(dele)
 
         rev = QPushButton("Review (A)")
         rev.clicked.connect(self._filterReview)
-        revShortcut = QShortcut(QKeySequence(Qt.Key.Key_A), self.filterTab)
+        revShortcut = QShortcut(QKeySequence(Qt.Key.Key_A), self)
         revShortcut.activated.connect(self._filterReview)
         action_bar.addWidget(rev)
 
         nex = QPushButton("Next (W)")
         nex.clicked.connect(self._filterNext)
-        nexShortcut = QShortcut(QKeySequence(Qt.Key.Key_W), self.filterTab)
+        nexShortcut = QShortcut(QKeySequence(Qt.Key.Key_W), self)
         nexShortcut.activated.connect(self._filterNext)
         action_bar.addWidget(nex)
 
@@ -228,6 +228,8 @@ class MainWindow(QTabWidget):
         self._videoTimestamp.setText("00:00/00:00")
         layout, pos = self.video_pos[idx]
         layout.insertWidget(pos, self.video)
+        self.filterActionDisplay.setText("Awaiting Instruction...")
+        self.filterPathDisplay.setText("Select a folder to begin...")
 
     def _updateVideoTimestamp(self):
         secSinceStart = self._videoPlayer.position() // 1000
@@ -252,6 +254,8 @@ class MainWindow(QTabWidget):
         self._videoPlayer.setPosition(min(self._videoPlayer.position() + 5000, self._videoPlayer.duration() - 1))
 
     def _filterDelete(self) -> None:
+        if self.currentIndex() != 0:
+            return
         if self._filterVideoList:
             self._filterActionList.append(2)
             self.filterActionDisplay.setText(f"Queued deletion of {self._filterVideoList[self._filterVideoIndex]}")
@@ -262,6 +266,8 @@ class MainWindow(QTabWidget):
             self.filterActionDisplay.setText("Load a video first...")
 
     def _filterReview(self) -> None:
+        if self.currentIndex() != 0:
+            return
         if self._filterVideoList:
             self._filterActionList.append(1)
             self.filterActionDisplay.setText(f"Queued review of {self._filterVideoList[self._filterVideoIndex]}")
@@ -272,7 +278,12 @@ class MainWindow(QTabWidget):
             self.filterActionDisplay.setText("Load a video first...")
 
     def _filterNext(self) -> None:
+        if self.currentIndex() != 0:
+            return
         if self._filterVideoList:
+            if self._filterVideoIndex >= len(self._filterVideoList):
+                self.filterActionDisplay.setText("Reached End of List.")
+                return
             self._filterActionList.append(0)
             self.filterActionDisplay.setText(f"Kept {self._filterVideoList[self._filterVideoIndex]}")
             print(f"Kept {self._filterVideoList[self._filterVideoIndex]}")
@@ -282,11 +293,13 @@ class MainWindow(QTabWidget):
             self.filterActionDisplay.setText("Load a video first...")
 
     def _filterUndo(self) -> None:
+        if self.currentIndex() != 0:
+            return
         if self._filterVideoIndex and self._filterVideoList:
+            self._filterVideoIndex -= 1
             self.filterActionDisplay.setText(f"Undid action on {self._filterVideoList[self._filterVideoIndex]}")
             print(f"Undid action on {self._filterVideoList[self._filterVideoIndex]}")
             self._filterActionList.pop()
-            self._filterVideoIndex -= 1
             self._filterUpdateVideoSource()
         elif self._filterVideoIndex or self._filterVideoList:
             self.filterActionDisplay.setText("Nothing to Undo.")
@@ -313,7 +326,7 @@ class MainWindow(QTabWidget):
                     os.rename(file, output)
                     print(f"Moved {file} to {output}")
 
-            self.filterActionDisplay.setText(f"Processed {self._filterVideoIndex} files...")
+            self.filterActionDisplay.setText(f"Queued {self._filterVideoIndex} files...")
             self._filterVideoIndex = 0
             self._filterActionList = []
             self._filterVideoList = []
